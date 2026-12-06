@@ -36,20 +36,20 @@
         
         Class managerClass = NSClassFromString(@"MXMProxyServiceManager");
         if (!managerClass) {
-            [self finish:completion url:nil error:[self err:@"MXMProxyServiceManager is unavailable"]];
+            [self finish:completion url:nil error:[self err:NSLocalizedString(@"MXMProxyServiceManager is unavailable", nil)]];
             return;
         }
 
         id manager = ((id (*)(id, SEL))objc_msgSend)((id)managerClass, sel_registerName("shared"));
         
         if (!manager) {
-            [self finish:completion url:nil error:[self err:@"helper manager could not be created"]];
+            [self finish:completion url:nil error:[self err:NSLocalizedString(@"helper manager could not be created", nil)]];
             return;
         }
 
         void (^startReply)(BOOL, id, id, id) = ^(BOOL ok, id a, id b, id c) {
             if (!ok) {
-                [self finish:completion url:nil error:[self err:@"MetricMeasurementHelper rejected the trace start request"]];
+                [self finish:completion url:nil error:[self err:NSLocalizedString(@"MetricMeasurementHelper rejected the trace start request", nil)]];
                 return;
             }
 
@@ -59,14 +59,14 @@
                     void (^stopReply)(id, id, id, id, id, id, id) =
                         ^(id valueURL, id valueToken, id c, id d, id e, id f, id g) {
                             if (![valueURL isKindOfClass:[NSURL class]] || ![valueToken isKindOfClass:[NSString class]]) {
-                                [self finish:completion url:nil error:[self err:@"helper did not return a trace URL and sandbox token"]];
+                                [self finish:completion url:nil error:[self err:NSLocalizedString(@"helper did not return a trace URL and sandbox token", nil)]];
                                 return;
                             }
 
                             typedef int64_t (*SandboxExtensionConsume)(const char *);
                             SandboxExtensionConsume consume = (SandboxExtensionConsume)dlsym(RTLD_DEFAULT, "sandbox_extension_consume");
                             if (!consume || consume([(NSString *)valueToken UTF8String]) < 0) {
-                                [self finish:completion url:nil error:[self err:@"the returned sandbox extension could not be consumed"]];
+                                [self finish:completion url:nil error:[self err:NSLocalizedString(@"the returned sandbox extension could not be consumed", nil)]];
                                 return;
                             }
 

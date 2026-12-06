@@ -101,7 +101,7 @@ static NSString * const ProcessMetricSamplerErrorDomain = @"ProcessMetricSampler
             RTLD_NOW
         );
         if (!handle) {
-            NSError *error = [self errorWithDescription:@"MetricMeasurement is unavailable on this device."];
+            NSError *error = [self errorWithDescription:NSLocalizedString(@"MetricMeasurement is unavailable on this device.", nil)];
             dispatch_async(dispatch_get_main_queue(), ^{ completion(nil, error); });
             return;
         }
@@ -127,8 +127,8 @@ static NSString * const ProcessMetricSamplerErrorDomain = @"ProcessMetricSampler
                 sampleCount += [section[@"samples"] count];
             }
             if (sampleCount == 0) {
-                NSError *error = [self errorWithDescription:
-                    @"No metrics were returned. The process may have exited or may be protected."];
+                NSError *error = [self errorWithDescription:NSLocalizedString(
+                    @"No metrics were returned. The process may have exited or may be protected.", nil)];
                 dispatch_async(dispatch_get_main_queue(), ^{ completion(nil, error); });
                 return;
             }
@@ -136,7 +136,7 @@ static NSString * const ProcessMetricSamplerErrorDomain = @"ProcessMetricSampler
             dispatch_async(dispatch_get_main_queue(), ^{ completion(sections, nil); });
         } @catch (NSException *exception) {
             NSError *error = [self errorWithDescription:
-                exception.reason ?: @"Metric collection failed."];
+                exception.reason ?: NSLocalizedString(@"Metric collection failed.", nil)];
             dispatch_async(dispatch_get_main_queue(), ^{ completion(nil, error); });
         }
     });

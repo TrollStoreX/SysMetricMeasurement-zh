@@ -648,7 +648,7 @@ private enum TraceCaptureClient {
     static func makeErr() -> NSError {
         NSError(
             domain: "MetricMeasurementiOSPoC", code: 1,
-            userInfo: [NSLocalizedDescriptionKey: "Trace capture failed"]
+            userInfo: [NSLocalizedDescriptionKey: String(localized: "Trace capture failed")]
         )
     }
 }

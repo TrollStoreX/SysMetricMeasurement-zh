@@ -888,7 +888,7 @@ private enum ProcessMetricClient {
         case invalidSample
 
         var errorDescription: String? {
-            "MetricMeasurement returned malformed metric data."
+            String(localized: "MetricMeasurement returned malformed metric data.")
         }
     }
 }
