@@ -132,3 +132,5 @@
 "MetricMeasurementHelper rejected the trace start request" = "MetricMeasurementHelper rejected the trace start request";
 "helper did not return a trace URL and sandbox token" = "helper did not return a trace URL and sandbox token";
 "the returned sandbox extension could not be consumed" = "the returned sandbox extension could not be consumed";
+
+"%@, %@" = "%@, %@";

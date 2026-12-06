@@ -132,3 +132,5 @@
 "MetricMeasurementHelper rejected the trace start request" = "MetricMeasurementHelper 拒绝了跟踪启动请求";
 "helper did not return a trace URL and sandbox token" = "helper 未返回跟踪 URL 和沙盒令牌";
 "the returned sandbox extension could not be consumed" = "无法使用返回的沙盒扩展";
+
+"%@, %@" = "%@，%@";
