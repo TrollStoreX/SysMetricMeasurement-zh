@@ -1,0 +1,80 @@
+name: Build IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          xcrun --sdk iphoneos --show-sdk-path
+
+      - name: Export localizations (key check)
+        continue-on-error: true
+        run: |
+          xcodebuild -exportLocalizations \
+            -project MetricMeasurementiOSPoC.xcodeproj \
+            -localizationPath loc \
+            -exportLanguage en 2>&1 | tail -30
+          find loc -maxdepth 3 -type f | head -20 || true
+
+      - name: Build (unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project MetricMeasurementiOSPoC.xcodeproj \
+            -scheme MetricMeasurementiOSPoC \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            build 2>&1 | tee build.log | tail -80
+
+      - name: Package IPA
+        run: |
+          APP=build/Build/Products/Release-iphoneos/MetricMeasurementiOSPoC.app
+          ls -la "$APP"
+          echo '--- localizations in bundle ---'
+          ls -d "$APP"/*.lproj || true
+          for L in en zh-Hans zh-Hant; do
+            if [ -f "$APP/$L.lproj/Localizable.strings" ]; then
+              echo "$L: $(plutil -convert json -o - "$APP/$L.lproj/Localizable.strings" | python3 -c 'import json,sys;print(len(json.load(sys.stdin)))') keys"
+            else
+              echo "$L: MISSING"
+            fi
+          done
+          rm -rf Payload
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          rm -rf Payload/MetricMeasurementiOSPoC.app/_CodeSignature
+          zip -qry MetricMeasurement-zh-Hans.ipa Payload
+          ls -lh MetricMeasurement-zh-Hans.ipa
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ipa
+          path: MetricMeasurement-zh-Hans.ipa
+          if-no-files-found: warn
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: diagnostics
+          path: |
+            build.log
+            loc/**
+          if-no-files-found: warn
